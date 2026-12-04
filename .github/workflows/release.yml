@@ -1,0 +1,179 @@
+# Release pipeline for approved version tags. docs/releasing.md describes the procedure,
+# the version mapping and the recovery steps.
+#
+# Full quality gates run for tagged commits and for manual pre-tag qualification
+# (workflow_dispatch), which never builds or publishes anything.
+# Order: quality -> metadata checks -> build -> verify -> publish version tag -> verify
+# digest -> (newest regular release only) latest -> GitHub Release. A failure at any step
+# stops before the GitHub Release exists.
+#
+# GitHub-hosted runners only; no third-party actions.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality (Linux, Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - python: "3.13"
+            image: ghcr.io/astral-sh/uv:0.13.12-python3.13-trixie@sha256:cc566436ae1f4839d7db269b850979fecb153b1cd0b574f15be515f622193f58
+          - python: "3.14"
+            image: ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie@sha256:61c1a15d36bec9c753414dd3db6f4953b2ea6cd50d0787d34581840756cb79df
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Check out the exact commit
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git remote add origin "$SERVER/$REPO.git"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch -q --no-tags --depth 1 origin "$SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA"
+      - name: Quality gates
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: sh scripts/ci/quality.sh
+
+  release:
+    name: release (build, verify, publish, GitHub Release)
+    needs: quality
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      packages: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      REGISTRY_HOST: ghcr.io
+      IMAGE: ghcr.io/eiaro/inventree-mcp
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out the tagged commit and main
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$SERVER/$REPO.git"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch -q --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          git fetch -q --no-tags origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+          git checkout -q --detach "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(git rev-parse "refs/tags/${TAG}^{commit}")" = "$SHA"
+          # Only commits already on main are released.
+          git merge-base --is-ancestor "$SHA" origin/main
+          # All version tags, for the `latest` decision (names only).
+          git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' > "${RUNNER_TEMP}/version-tags.txt"
+
+      - name: Release metadata
+        id: meta
+        env:
+          RELEASE_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 scripts/release_tools.py check "$TAG"
+          python3 scripts/release_tools.py describe "$TAG" >> "$GITHUB_OUTPUT"
+          echo "latest=$(python3 scripts/release_tools.py latest "$TAG" < "${RUNNER_TEMP}/version-tags.txt")" >> "$GITHUB_OUTPUT"
+          status=0; python3 scripts/release_tools.py release-exists "$TAG" || status=$?
+          case "$status" in
+            0) echo "a GitHub release for $TAG already exists; nothing is published (docs/releasing.md, recovery)" >&2; exit 1 ;;
+            1) ;;
+            *) echo "could not check for an existing GitHub release" >&2; exit 1 ;;
+          esac
+
+      - name: Build
+        env:
+          PYTHON_VERSION: ${{ steps.meta.outputs.python_version }}
+        run: sh scripts/ci/build_image.sh "inventree-mcp:release-${GITHUB_SHA}" "$PYTHON_VERSION"
+
+      - name: Verify the built image
+        env:
+          PYTHON_VERSION: ${{ steps.meta.outputs.python_version }}
+        run: python3 scripts/container_smoke.py --image "inventree-mcp:release-${GITHUB_SHA}" --expect-version "$PYTHON_VERSION" --expect-revision "$GITHUB_SHA"
+
+      - name: Publish the version tag
+        id: publish
+        env:
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+          CONTAINER_TAG: ${{ steps.meta.outputs.container_tag }}
+        run: |
+          set -eu
+          sh scripts/ci/registry_login.sh
+          ref="${IMAGE}:${CONTAINER_TAG}"
+          status=0; sh scripts/ci/image_exists.sh "$ref" || status=$?
+          if [ "$status" -eq 0 ]; then
+            # Never overwrite a version tag. Recovery: reuse it only if it was built from
+            # exactly this commit (for example after a failed GitHub Release step).
+            docker pull --quiet "$ref" >/dev/null
+            existing="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref")"
+            if [ "$existing" != "$GITHUB_SHA" ]; then
+              echo "$ref already exists and was built from another commit; stopping" >&2
+              exit 1
+            fi
+            digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ref" | grep "^${IMAGE}@" | head -n 1 | cut -d@ -f2)"
+            echo "$ref exists from this commit; reusing it"
+          elif [ "$status" -eq 1 ]; then
+            digest="$(sh scripts/ci/push_verified.sh "inventree-mcp:release-${GITHUB_SHA}" "$ref" "$GITHUB_SHA")"
+          else
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "published $ref ($digest)"
+
+      - name: Move latest (newest regular release only)
+        if: steps.meta.outputs.prerelease == 'false' && steps.meta.outputs.latest == 'true'
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+          CONTAINER_TAG: ${{ steps.meta.outputs.container_tag }}
+        run: |
+          set -eu
+          docker pull --quiet "${IMAGE}@${DIGEST}" >/dev/null
+          docker tag "${IMAGE}@${DIGEST}" "${IMAGE}:latest"
+          docker push --quiet "${IMAGE}:latest" >/dev/null
+          echo "latest -> ${CONTAINER_TAG}"
+
+      - name: Create the GitHub Release
+        env:
+          RELEASE_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+          LATEST: ${{ steps.meta.outputs.latest }}
+        run: |
+          set -eu
+          python3 scripts/release_tools.py notes "$TAG" --image "$IMAGE" \
+            --digest "$DIGEST" --commit "$GITHUB_SHA" > "${RUNNER_TEMP}/notes.md"
+          python3 scripts/release_tools.py create-release "$TAG" \
+            --notes-file "${RUNNER_TEMP}/notes.md" --latest "$LATEST"
+
+      - name: Log out
+        if: always()
+        run: docker logout "$REGISTRY_HOST" >/dev/null 2>&1 || true

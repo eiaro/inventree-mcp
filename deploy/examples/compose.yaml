@@ -1,0 +1,48 @@
+# Example: inventree-mcp as an authenticated Streamable HTTP service behind a reverse proxy.
+# See docs/deployment.md and docs/remote-access.md. Replace every <placeholder> and every
+# example.com value, and pin the image by digest.
+#
+# Secret file under ./secrets (mode 0400, readable by uid 10001, never committed):
+#   inventree_api_token   the InvenTree service account token
+# The MCP server needs no OAuth client secret: it validates JWTs with the public JWKS.
+
+name: inventree-mcp
+
+services:
+  inventree-mcp:
+    image: ghcr.io/eiaro/inventree-mcp@sha256:<digest of the release to deploy>
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      INVENTREE_MCP_TRANSPORT: http
+      INVENTREE_MCP_HTTP_HOST: 0.0.0.0          # inside the container network only
+      INVENTREE_MCP_HTTP_PORT: "8000"
+      INVENTREE_MCP_PUBLIC_URL: https://mcp.example.com/mcp
+      INVENTREE_MCP_OAUTH_ISSUER: https://auth.example.com/realms/example
+      INVENTREE_MCP_OAUTH_JWKS_URL: https://auth.example.com/realms/example/protocol/openid-connect/certs
+      INVENTREE_MCP_OAUTH_REQUIRED_SCOPE: inventree:read
+      INVENTREE_MCP_OAUTH_ALGORITHMS: RS256     # the issuer's signing algorithm
+      INVENTREE_MCP_OAUTH_ALLOWED_SUBJECTS: <user subject>   # comma-separated
+      INVENTREE_MCP_HTTP_TRUSTED_PROXIES: <proxy container IP or network CIDR>
+      INVENTREE_BASE_URL: https://inventree.example.com
+      INVENTREE_API_TOKEN_FILE: /run/secrets/inventree_api_token
+      INVENTREE_MCP_LOG_LEVEL: INFO
+      # INVENTREE_MCP_WRITE_ENABLED: "true"     # only if every allowed subject may write
+    secrets: [inventree_api_token]
+    networks: [proxy]
+    # No published ports: the reverse proxy reaches it on the shared network.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+secrets:
+  inventree_api_token:
+    file: ./secrets/inventree_api_token
+
+networks:
+  proxy:
+    external: true          # the network the reverse proxy container is attached to

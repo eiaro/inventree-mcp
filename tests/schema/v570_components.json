@@ -1,0 +1,3365 @@
+{
+ "$comment": "Extracted from the InvenTree API v570 OpenAPI schema (github.com/inventree/schema export/570/api.yaml); OpenAPI nullable converted to JSON Schema. Used to validate synthetic fixtures.",
+ "$defs": {
+  "BlankEnum": {
+   "enum": [
+    ""
+   ]
+  },
+  "Category": {
+   "description": "Serializer for PartCategory.",
+   "properties": {
+    "default_keywords": {
+     "anyOf": [
+      {
+       "maxLength": 250,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Default keywords for parts in this category"
+    },
+    "default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Default location for parts in this category"
+    },
+    "description": {
+     "description": "Description (optional)",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "icon": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Icon (optional)"
+    },
+    "level": {
+     "type": "integer"
+    },
+    "name": {
+     "description": "Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "parent": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Parent part category",
+     "title": "Parent Category"
+    },
+    "parent_default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "part_count": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Parts"
+    },
+    "path": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TreePath"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pathstring": {
+     "description": "Path",
+     "title": "Path",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "starred": {
+     "description": "Return True if the category is directly \"starred\" by the current user.",
+     "type": "boolean"
+    },
+    "structural": {
+     "description": "Parts may not be directly assigned to a structural category, but may be assigned to child categories.",
+     "type": "boolean"
+    },
+    "subcategories": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "level",
+    "name",
+    "pathstring",
+    "pk",
+    "starred"
+   ],
+   "type": "object"
+  },
+  "CategoryParameterTemplate": {
+   "description": "Serializer for the PartCategoryParameterTemplate model.",
+   "properties": {
+    "category": {
+     "description": "Part Category",
+     "type": "integer"
+    },
+    "category_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/Category"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "default_value": {
+     "description": "Default Parameter Value",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "template": {
+     "type": "integer"
+    },
+    "template_detail": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/ParameterTemplate"
+      }
+     ]
+    }
+   },
+   "required": [
+    "category",
+    "pk",
+    "template",
+    "template_detail"
+   ],
+   "type": "object"
+  },
+  "CompanyBrief": {
+   "description": "Serializer for Company object (limited detail).",
+   "properties": {
+    "active": {
+     "description": "Is this company active?",
+     "type": "boolean"
+    },
+    "currency": {
+     "description": "Default currency used for this company",
+     "type": "string"
+    },
+    "description": {
+     "description": "Description of the company",
+     "maxLength": 500,
+     "title": "Company description",
+     "type": "string"
+    },
+    "image": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "description": "Company name",
+     "maxLength": 100,
+     "title": "Company name",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "tax_id": {
+     "description": "Company Tax ID",
+     "maxLength": 50,
+     "type": "string"
+    },
+    "thumbnail": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "currency",
+    "name",
+    "pk",
+    "thumbnail"
+   ],
+   "type": "object"
+  },
+  "DefaultLocation": {
+   "description": "Brief serializer for a StockLocation object.\n\nDefined here, rather than stock.serializers, to negotiate circular imports.",
+   "properties": {
+    "name": {
+     "description": "Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pathstring": {
+     "description": "Path",
+     "maxLength": 250,
+     "title": "Path",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "InitialStock": {
+   "description": "Serializer for creating initial stock quantity.",
+   "properties": {
+    "location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Specify initial stock location for this Part",
+     "title": "Initial Stock Location"
+    },
+    "quantity": {
+     "description": "Specify initial stock quantity for this Part. If quantity is zero, no stock is added.",
+     "format": "decimal",
+     "pattern": "^-?\\d{0,10}(?:\\.\\d{0,5})?$",
+     "title": "Initial Stock Quantity",
+     "type": "string"
+    }
+   },
+   "required": [
+    "quantity"
+   ],
+   "type": "object"
+  },
+  "InitialSupplier": {
+   "description": "Serializer for adding initial supplier / manufacturer information.",
+   "properties": {
+    "manufacturer": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select manufacturer (or leave blank to skip)"
+    },
+    "mpn": {
+     "description": "Manufacturer part number",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "sku": {
+     "description": "Supplier stock keeping unit",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "supplier": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select supplier (or leave blank to skip)"
+    }
+   },
+   "type": "object"
+  },
+  "Location": {
+   "description": "Detailed information about a stock location.",
+   "properties": {
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "type": "string"
+    },
+    "custom_icon": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Icon (optional)",
+     "title": "Icon"
+    },
+    "description": {
+     "description": "Description (optional)",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "external": {
+     "description": "This is an external stock location",
+     "type": "boolean"
+    },
+    "icon": {
+     "type": "string"
+    },
+    "items": {
+     "title": "Stock Items",
+     "type": "integer"
+    },
+    "level": {
+     "type": "integer"
+    },
+    "location_type": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Stock location type of this location"
+    },
+    "location_type_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/StockLocationType"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "description": "Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select Owner"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "parent": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Parent stock location",
+     "title": "Parent Location"
+    },
+    "path": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TreePath"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pathstring": {
+     "description": "Path",
+     "title": "Path",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "structural": {
+     "description": "Stock items may not be directly located into a structural stock locations, but may be located to child locations.",
+     "type": "boolean"
+    },
+    "sublocations": {
+     "type": "integer"
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "barcode_hash",
+    "icon",
+    "items",
+    "level",
+    "name",
+    "pathstring",
+    "pk",
+    "sublocations"
+   ],
+   "type": "object"
+  },
+  "LocationBrief": {
+   "description": "Provides a brief serializer for a StockLocation object.",
+   "properties": {
+    "name": {
+     "description": "Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pathstring": {
+     "description": "Path",
+     "maxLength": 250,
+     "title": "Path",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "ManufacturerPart": {
+   "description": "Serializer for ManufacturerPart object.",
+   "properties": {
+    "MPN": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Manufacturer Part Number"
+    },
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "maxLength": 128,
+     "type": "string"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "maxLength": 250,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Manufacturer part description"
+    },
+    "duplicate": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/ManufacturerPartDuplicateOptions"
+      }
+     ],
+     "description": "Specify options for duplicating this item",
+     "title": "Duplication Options"
+    },
+    "link": {
+     "anyOf": [
+      {
+       "oneOf": [
+        {
+         "format": "uri",
+         "maxLength": 2000,
+         "type": "string"
+        },
+        {
+         "maxLength": 0,
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "URL for external manufacturer part link"
+    },
+    "manufacturer": {
+     "type": "integer"
+    },
+    "manufacturer_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/CompanyBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "part": {
+     "description": "Select part",
+     "title": "Base Part",
+     "type": "integer"
+    },
+    "part_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/PartBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "pretty_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "manufacturer",
+    "part",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "ManufacturerPartDuplicateOptions": {
+   "description": "Generic serializer for specifying copy options when duplicating a model instance.\n\nBuilds its fields dynamically at instantiation time so the same class can be\nreused for any model without subclassing.",
+   "properties": {
+    "copy_notes": {
+     "default": true,
+     "description": "Copy notes from the original item",
+     "type": "boolean"
+    },
+    "copy_parameters": {
+     "default": true,
+     "description": "Copy parameters from the original item",
+     "type": "boolean"
+    },
+    "original": {
+     "description": "Select instance to duplicate",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "original"
+   ],
+   "type": "object"
+  },
+  "ModelTypeD42Enum": {
+   "description": "* `build.build` - Build Order\n* `company.company` - Company\n* `company.manufacturerpart` - Manufacturer Part\n* `company.supplierpart` - Supplier Part\n* `order.purchaseorder` - Purchase Order\n* `order.returnorder` - Return Order\n* `order.salesorder` - Sales Order\n* `order.salesordershipment` - Sales Order Shipment\n* `order.transferorder` - Transfer Order\n* `part.part` - Part\n* `part.partcategory` - Part Category\n* `stock.stocklocation` - Stock Location",
+   "enum": [
+    "build.build",
+    "company.company",
+    "company.manufacturerpart",
+    "company.supplierpart",
+    "order.purchaseorder",
+    "order.returnorder",
+    "order.salesorder",
+    "order.salesordershipment",
+    "order.transferorder",
+    "part.part",
+    "part.partcategory",
+    "stock.stocklocation"
+   ],
+   "type": "string"
+  },
+  "NullEnum": {
+   "enum": [
+    null
+   ]
+  },
+  "PaginatedCategoryList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/Category"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedCategoryParameterTemplateList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/CategoryParameterTemplate"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedLocationList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/Location"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedParameterList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/Parameter"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedParameterTemplateList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/ParameterTemplate"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedPartList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/Part"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "PaginatedStockItemList": {
+   "properties": {
+    "count": {
+     "type": "integer"
+    },
+    "next": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "previous": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/StockItem"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "count",
+    "results"
+   ],
+   "type": "object"
+  },
+  "Parameter": {
+   "description": "Serializer for the Parameter model.",
+   "properties": {
+    "data": {
+     "description": "Parameter Value",
+     "maxLength": 500,
+     "minLength": 1,
+     "type": "string"
+    },
+    "data_numeric": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "model_id": {
+     "description": "ID of the target model for this parameter",
+     "format": "int64",
+     "maximum": 9223372036854775807,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "model_type": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/ModelTypeD42Enum"
+      }
+     ],
+     "default": ""
+    },
+    "note": {
+     "description": "Optional note field",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "template": {
+     "description": "Parameter template",
+     "type": "integer"
+    },
+    "template_detail": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/ParameterTemplate"
+      }
+     ]
+    },
+    "updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Timestamp of last update"
+    },
+    "updated_by": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "User who last updated this object",
+     "title": "Update By"
+    },
+    "updated_by_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/User"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "data",
+    "model_id",
+    "pk",
+    "template",
+    "template_detail"
+   ],
+   "type": "object"
+  },
+  "ParameterTemplate": {
+   "description": "Serializer for the ParameterTemplate model.",
+   "properties": {
+    "checkbox": {
+     "description": "Is this parameter a checkbox?",
+     "type": "boolean"
+    },
+    "choices": {
+     "description": "Valid choices for this parameter (comma-separated)",
+     "maxLength": 5000,
+     "type": "string"
+    },
+    "description": {
+     "description": "Parameter description",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "enabled": {
+     "description": "Is this parameter template enabled?",
+     "type": "boolean"
+    },
+    "model_type": {
+     "anyOf": [
+      {
+       "oneOf": [
+        {
+         "$ref": "#/$defs/ModelTypeD42Enum"
+        },
+        {
+         "$ref": "#/$defs/BlankEnum"
+        },
+        {
+         "$ref": "#/$defs/NullEnum"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": ""
+    },
+    "name": {
+     "description": "Parameter Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "selectionlist": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Selection list for this parameter",
+     "title": "Selection List"
+    },
+    "unique": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/UniqueEnum"
+      }
+     ],
+     "description": "Enforce uniqueness of linked parameter values against this template\n\n* `0` - No uniqueness required\n* `1` - Unique for model type\n* `2` - Globally unique",
+     "maximum": 9223372036854775807,
+     "minimum": 0,
+     "title": "Uniqueness"
+    },
+    "units": {
+     "description": "Physical units for this parameter",
+     "maxLength": 25,
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "Part": {
+   "description": "Serializer for complete detail information of a part.\n\nUsed when displaying all details of a single component.",
+   "properties": {
+    "IPN": {
+     "default": "",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "active": {
+     "description": "Is this part active?",
+     "type": "boolean"
+    },
+    "allocated_to_build_orders": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "allocated_to_sales_orders": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "assembly": {
+     "description": "Can this part be built from other parts?",
+     "type": "boolean"
+    },
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "type": "string"
+    },
+    "building": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Quantity of this part currently being in production"
+    },
+    "category": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "category_default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "category_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/Category"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "category_name": {
+     "type": "string"
+    },
+    "category_path": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TreePath"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "component": {
+     "description": "Can this part be used to build other parts?",
+     "type": "boolean"
+    },
+    "consumable": {
+     "description": "Is this part consumable, such as glue or a fastener?",
+     "type": "boolean"
+    },
+    "copy_category_parameters": {
+     "default": true,
+     "description": "Copy parameter templates from selected part category",
+     "type": "boolean"
+    },
+    "creation_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "creation_user": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "default_expiry": {
+     "description": "Expiry time (in days) for stock items of this part",
+     "format": "int64",
+     "maximum": 9223372036854775807,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Where is this item normally stored?"
+    },
+    "default_location_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/DefaultLocation"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "description": {
+     "description": "Part description (optional)",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "duplicate": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/PartDuplicateOptions"
+      }
+     ],
+     "description": "Copy initial data from another Part",
+     "title": "Duplicate Part"
+    },
+    "existing_image": {
+     "description": "Filename of an existing part image",
+     "type": "string"
+    },
+    "external_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "full_name": {
+     "description": "Format a 'full name' for this Part based on the format PART_NAME_FORMAT defined in InvenTree settings.",
+     "type": "string"
+    },
+    "image": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "in_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "initial_stock": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/InitialStock"
+      }
+     ],
+     "description": "Create Part with initial stock quantity"
+    },
+    "initial_supplier": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/InitialSupplier"
+      }
+     ],
+     "description": "Add initial supplier information for this part",
+     "title": "Supplier Information"
+    },
+    "is_template": {
+     "description": "Is this part a template part?",
+     "type": "boolean"
+    },
+    "keywords": {
+     "anyOf": [
+      {
+       "maxLength": 250,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Part keywords to improve visibility in search results"
+    },
+    "link": {
+     "anyOf": [
+      {
+       "oneOf": [
+        {
+         "format": "uri",
+         "maxLength": 2000,
+         "type": "string"
+        },
+        {
+         "maxLength": 0,
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Link to external URL"
+    },
+    "locked": {
+     "description": "Locked parts cannot be edited",
+     "type": "boolean"
+    },
+    "maximum_stock": {
+     "default": 0.0,
+     "format": "double",
+     "type": "number"
+    },
+    "minimum_stock": {
+     "default": 0.0,
+     "format": "double",
+     "type": "number"
+    },
+    "name": {
+     "description": "Part name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "ordering": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "On Order"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "price_breaks": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/PartSalePrice"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pricing_max": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pricing_min": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pricing_updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "purchaseable": {
+     "description": "Can this part be purchased from external suppliers?",
+     "type": "boolean"
+    },
+    "required_for_build_orders": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "required_for_sales_orders": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "responsible": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "revision": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": ""
+    },
+    "revision_count": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Revisions"
+    },
+    "revision_of": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Is this part a revision of another part?"
+    },
+    "salable": {
+     "description": "Can this part be sold to customers?",
+     "type": "boolean"
+    },
+    "scheduled_to_build": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Outstanding quantity of this part scheduled to be built"
+    },
+    "starred": {
+     "description": "Return \"true\" if the part is starred by the current user.",
+     "type": "boolean"
+    },
+    "stock_item_count": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Stock Items"
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "testable": {
+     "description": "Can this part have test results recorded against it?",
+     "type": "boolean"
+    },
+    "thumbnail": {
+     "type": "string"
+    },
+    "total_in_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Total Stock"
+    },
+    "trackable": {
+     "description": "Does this part have tracking for unique items?",
+     "type": "boolean"
+    },
+    "unallocated_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "units": {
+     "anyOf": [
+      {
+       "maxLength": 20,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Units of measure for this part"
+    },
+    "variant_of": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Is this part a variant of another part?"
+    },
+    "variant_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "virtual": {
+     "description": "Is this a virtual part, such as a software product or license?",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "barcode_hash",
+    "category_name",
+    "full_name",
+    "name",
+    "pk",
+    "starred",
+    "thumbnail"
+   ],
+   "type": "object"
+  },
+  "PartBrief": {
+   "description": "Serializer for Part (brief detail).",
+   "properties": {
+    "IPN": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Internal Part Number"
+    },
+    "active": {
+     "description": "Is this part active?",
+     "type": "boolean"
+    },
+    "assembly": {
+     "description": "Can this part be built from other parts?",
+     "type": "boolean"
+    },
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "type": "string"
+    },
+    "category_default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "component": {
+     "description": "Can this part be used to build other parts?",
+     "type": "boolean"
+    },
+    "consumable": {
+     "description": "Is this part consumable, such as glue or a fastener?",
+     "type": "boolean"
+    },
+    "default_expiry": {
+     "description": "Expiry time (in days) for stock items of this part",
+     "format": "int64",
+     "maximum": 9223372036854775807,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "default_location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Where is this item normally stored?"
+    },
+    "description": {
+     "description": "Part description (optional)",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "full_name": {
+     "description": "Format a 'full name' for this Part based on the format PART_NAME_FORMAT defined in InvenTree settings.",
+     "type": "string"
+    },
+    "image": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "is_template": {
+     "description": "Is this part a template part?",
+     "type": "boolean"
+    },
+    "locked": {
+     "description": "Locked parts cannot be edited",
+     "type": "boolean"
+    },
+    "minimum_stock": {
+     "description": "Minimum allowed stock level",
+     "format": "decimal",
+     "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+     "type": "string"
+    },
+    "name": {
+     "description": "Part name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "pricing_max": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pricing_min": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "purchaseable": {
+     "description": "Can this part be purchased from external suppliers?",
+     "type": "boolean"
+    },
+    "revision": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": ""
+    },
+    "salable": {
+     "description": "Can this part be sold to customers?",
+     "type": "boolean"
+    },
+    "testable": {
+     "description": "Can this part have test results recorded against it?",
+     "type": "boolean"
+    },
+    "thumbnail": {
+     "type": "string"
+    },
+    "trackable": {
+     "description": "Does this part have tracking for unique items?",
+     "type": "boolean"
+    },
+    "units": {
+     "anyOf": [
+      {
+       "maxLength": 20,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Units of measure for this part"
+    },
+    "virtual": {
+     "description": "Is this a virtual part, such as a software product or license?",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "barcode_hash",
+    "full_name",
+    "name",
+    "pk",
+    "thumbnail"
+   ],
+   "type": "object"
+  },
+  "PartDuplicateOptions": {
+   "description": "Generic serializer for specifying copy options when duplicating a model instance.\n\nBuilds its fields dynamically at instantiation time so the same class can be\nreused for any model without subclassing.",
+   "properties": {
+    "copy_bom": {
+     "default": false,
+     "description": "Copy bill of materials from original part",
+     "type": "boolean"
+    },
+    "copy_image": {
+     "default": false,
+     "description": "Copy image from original part",
+     "type": "boolean"
+    },
+    "copy_notes": {
+     "default": true,
+     "description": "Copy notes from original part",
+     "type": "boolean"
+    },
+    "copy_parameters": {
+     "default": true,
+     "description": "Copy parameters from the original item",
+     "type": "boolean"
+    },
+    "copy_tests": {
+     "default": false,
+     "description": "Copy test templates from original part",
+     "type": "boolean"
+    },
+    "original": {
+     "description": "Select instance to duplicate",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "original"
+   ],
+   "type": "object"
+  },
+  "PartSalePrice": {
+   "description": "Serializer for sale prices for Part model.",
+   "properties": {
+    "part": {
+     "type": "integer"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "price": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "price_currency": {
+     "description": "Currency for this price break\n\n* `AUD` - AUD - Australian Dollar\n* `CAD` - CAD - Canadian Dollar\n* `CNY` - CNY - Chinese Yuan\n* `EUR` - EUR - Euro\n* `GBP` - GBP - British Pound\n* `JPY` - JPY - Japanese Yen\n* `NZD` - NZD - New Zealand Dollar\n* `USD` - USD - US Dollar\n\nOther valid currencies may be found in the 'CURRENCY_CODES' global setting.",
+     "title": "Currency",
+     "type": "string"
+    },
+    "quantity": {
+     "format": "double",
+     "type": "number"
+    }
+   },
+   "required": [
+    "part",
+    "pk",
+    "quantity"
+   ],
+   "type": "object"
+  },
+  "PartTestTemplate": {
+   "description": "Serializer for the PartTestTemplate class.",
+   "properties": {
+    "choices": {
+     "description": "Valid choices for this test (comma-separated)",
+     "maxLength": 5000,
+     "type": "string"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Enter description for this test",
+     "title": "Test Description"
+    },
+    "enabled": {
+     "description": "Is this test enabled?",
+     "type": "boolean"
+    },
+    "key": {
+     "type": "string"
+    },
+    "part": {
+     "type": "integer"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "required": {
+     "description": "Is this test required to pass?",
+     "type": "boolean"
+    },
+    "requires_attachment": {
+     "description": "Does this test require a file attachment when adding a test result?",
+     "type": "boolean"
+    },
+    "requires_value": {
+     "description": "Does this test require a value when adding a test result?",
+     "type": "boolean"
+    },
+    "results": {
+     "description": "Number of results recorded against this template",
+     "type": "integer"
+    },
+    "test_name": {
+     "description": "Enter a name for the test",
+     "maxLength": 100,
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "part",
+    "pk",
+    "results",
+    "test_name"
+   ],
+   "type": "object"
+  },
+  "SelectionEntry": {
+   "description": "Serializer for a selection entry.",
+   "properties": {
+    "active": {
+     "description": "Is this selection list entry active?",
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Description of the selection list entry",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "label": {
+     "description": "Label for the selection list entry",
+     "maxLength": 255,
+     "type": "string"
+    },
+    "list": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Selection list to which this entry belongs",
+     "title": "Selection List"
+    },
+    "value": {
+     "description": "Value of the selection list entry",
+     "maxLength": 255,
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "value"
+   ],
+   "type": "object"
+  },
+  "SelectionList": {
+   "description": "Serializer for a selection list.",
+   "properties": {
+    "active": {
+     "description": "Can this selection list be used?",
+     "type": "boolean"
+    },
+    "choices": {
+     "items": {
+      "$ref": "#/$defs/SelectionEntry"
+     },
+     "type": "array"
+    },
+    "created": {
+     "description": "Date and time that the selection list was created",
+     "format": "date-time",
+     "type": "string"
+    },
+    "default": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/SelectionEntry"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "description": {
+     "description": "Description of the selection list",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "entry_count": {
+     "type": "integer"
+    },
+    "last_updated": {
+     "description": "Date and time that the selection list was last updated",
+     "format": "date-time",
+     "type": "string"
+    },
+    "locked": {
+     "description": "Is this selection list locked?",
+     "type": "boolean"
+    },
+    "name": {
+     "description": "Name of the selection list",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "source_plugin": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Plugin which provides the selection list"
+    },
+    "source_string": {
+     "description": "Optional string identifying the source used for this list",
+     "maxLength": 1000,
+     "type": "string"
+    }
+   },
+   "required": [
+    "choices",
+    "created",
+    "entry_count",
+    "last_updated",
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "Status2a7Enum": {
+   "description": "* `10` - OK\n* `50` - Attention needed\n* `55` - Damaged\n* `60` - Destroyed\n* `65` - Rejected\n* `70` - Lost\n* `75` - Quarantined\n* `85` - Returned\n\nAdditional custom status keys may be retrieved from the 'stock_status_retrieve' call.\n\n* `10` - OK\n* `50` - Attention needed\n* `55` - Damaged\n* `60` - Destroyed\n* `65` - Rejected\n* `70` - Lost\n* `75` - Quarantined\n* `85` - Returned",
+   "enum": [
+    10,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    85
+   ],
+   "type": "integer"
+  },
+  "StockItem": {
+   "description": "Serializer for a StockItem.\n\n- Includes serialization for the linked part\n- Includes serialization for the item location",
+   "properties": {
+    "MPN": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Manufacturer Part Number"
+    },
+    "SKU": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Supplier Part Number"
+    },
+    "allocated": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Allocated Quantity"
+    },
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "type": "string"
+    },
+    "batch": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Batch code for this stock item",
+     "title": "Batch Code"
+    },
+    "belongs_to": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Is this item installed in another item?",
+     "title": "Installed In"
+    },
+    "build": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Build for this stock item",
+     "title": "Source Build"
+    },
+    "child_items": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "consumed_by": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Build order which consumed this stock item"
+    },
+    "creation_date": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Date that this stock item was created"
+    },
+    "customer": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Customer"
+    },
+    "delete_on_deplete": {
+     "description": "Delete this Stock Item when stock is depleted",
+     "type": "boolean"
+    },
+    "duplicate": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/StockItemDuplicateOptions"
+      }
+     ],
+     "description": "Copy initial data from another stock item",
+     "title": "Duplicate Stock Item"
+    },
+    "expired": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "expiry_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Expiry date for stock item. Stock will be considered expired after this date"
+    },
+    "in_stock": {
+     "type": "boolean"
+    },
+    "installed_items": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "is_building": {
+     "type": "boolean"
+    },
+    "link": {
+     "description": "Link to external URL",
+     "oneOf": [
+      {
+       "format": "uri",
+       "maxLength": 2000,
+       "type": "string"
+      },
+      {
+       "maxLength": 0,
+       "type": "string"
+      }
+     ],
+     "title": "External Link"
+    },
+    "location": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Where is this stock item located?",
+     "title": "Stock Location"
+    },
+    "location_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/LocationBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Location"
+    },
+    "location_path": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TreePath"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select Owner"
+    },
+    "packaging": {
+     "anyOf": [
+      {
+       "maxLength": 50,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Packaging this stock item is stored in"
+    },
+    "parent": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Parent stock item",
+     "title": "Parent Item"
+    },
+    "part": {
+     "description": "Base Part",
+     "type": "integer"
+    },
+    "part_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/PartBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Part"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "purchase_order": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Purchase order for this stock item",
+     "title": "Source Purchase Order"
+    },
+    "purchase_order_reference": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "purchase_price": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Purchase price of this stock item, per unit or pack"
+    },
+    "purchase_price_currency": {
+     "description": "Purchase currency of this stock item\n\n* `AUD` - AUD - Australian Dollar\n* `CAD` - CAD - Canadian Dollar\n* `CNY` - CNY - Chinese Yuan\n* `EUR` - EUR - Euro\n* `GBP` - GBP - British Pound\n* `JPY` - JPY - Japanese Yen\n* `NZD` - NZD - New Zealand Dollar\n* `USD` - USD - US Dollar\n\nOther valid currencies may be found in the 'CURRENCY_CODES' global setting.",
+     "title": "Currency",
+     "type": "string"
+    },
+    "quantity": {
+     "format": "double",
+     "type": "number"
+    },
+    "sales_order": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Destination Sales Order"
+    },
+    "sales_order_reference": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "serial": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Serial number for this item",
+     "title": "Serial Number"
+    },
+    "serial_numbers": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Enter serial numbers for new items"
+    },
+    "stale": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/Status2a7Enum"
+      }
+     ],
+     "maximum": 9223372036854775807,
+     "minimum": 0
+    },
+    "status_custom_key": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Additional status information for this item\n\n* `10` - OK\n* `50` - Attention needed\n* `55` - Damaged\n* `60` - Destroyed\n* `65` - Rejected\n* `70` - Lost\n* `75` - Quarantined\n* `85` - Returned\n\nAdditional custom status keys may be retrieved from the corresponding 'status_retrieve' call.",
+     "title": "Custom status key"
+    },
+    "status_text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "stocktake_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "supplier_part": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select a matching supplier part for this stock item"
+    },
+    "supplier_part_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/SupplierPart"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Supplier Part"
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "tests": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/StockItemTestResult"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Timestamp of last update"
+    },
+    "use_pack_size": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Use pack size when adding: the quantity defined is the number of packs"
+    }
+   },
+   "required": [
+    "barcode_hash",
+    "in_stock",
+    "part",
+    "pk",
+    "quantity"
+   ],
+   "type": "object"
+  },
+  "StockItemDuplicateOptions": {
+   "description": "Generic serializer for specifying copy options when duplicating a model instance.\n\nBuilds its fields dynamically at instantiation time so the same class can be\nreused for any model without subclassing.",
+   "properties": {
+    "copy_notes": {
+     "default": true,
+     "description": "Copy notes from the original item",
+     "type": "boolean"
+    },
+    "copy_tests": {
+     "default": false,
+     "description": "Copy test results from the original stock item",
+     "title": "Copy Test Results",
+     "type": "boolean"
+    },
+    "original": {
+     "description": "Select instance to duplicate",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "original"
+   ],
+   "type": "object"
+  },
+  "StockItemTestResult": {
+   "description": "Serializer for the StockItemTestResult model.",
+   "properties": {
+    "attachment": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Test result attachment"
+    },
+    "date": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "finished_datetime": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The timestamp of the test finish",
+     "title": "Finished"
+    },
+    "notes": {
+     "description": "Test notes",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "result": {
+     "description": "Test result",
+     "type": "boolean"
+    },
+    "started_datetime": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The timestamp of the test start",
+     "title": "Started"
+    },
+    "stock_item": {
+     "type": "integer"
+    },
+    "template": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Template",
+     "title": "Test template for this result"
+    },
+    "template_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/PartTestTemplate"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "test_station": {
+     "description": "The identifier of the test station where the test was performed",
+     "maxLength": 500,
+     "type": "string"
+    },
+    "user": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "user_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/User"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "value": {
+     "description": "Test output value",
+     "maxLength": 500,
+     "type": "string"
+    }
+   },
+   "required": [
+    "date",
+    "pk",
+    "stock_item"
+   ],
+   "type": "object"
+  },
+  "StockLocationType": {
+   "description": "Serializer for StockLocationType model.",
+   "properties": {
+    "description": {
+     "description": "Description (optional)",
+     "maxLength": 250,
+     "type": "string"
+    },
+    "icon": {
+     "description": "Default icon for all locations that have no icon set (optional)",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "location_count": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "description": "Name",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "SupplierPart": {
+   "description": "Serializer for SupplierPart object.",
+   "properties": {
+    "MPN": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "SKU": {
+     "description": "Supplier stock keeping unit",
+     "maxLength": 100,
+     "type": "string"
+    },
+    "active": {
+     "description": "Is this supplier part active?",
+     "type": "boolean"
+    },
+    "availability_updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Date of last update of availability data"
+    },
+    "available": {
+     "format": "double",
+     "type": "number"
+    },
+    "barcode_hash": {
+     "description": "Unique hash of barcode data",
+     "type": "string"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "maxLength": 250,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Supplier part description"
+    },
+    "duplicate": {
+     "allOf": [
+      {
+       "$ref": "#/$defs/SupplierPartDuplicateOptions"
+      }
+     ],
+     "description": "Specify options for duplicating this item",
+     "title": "Duplication Options"
+    },
+    "in_stock": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "link": {
+     "anyOf": [
+      {
+       "oneOf": [
+        {
+         "format": "uri",
+         "maxLength": 2000,
+         "type": "string"
+        },
+        {
+         "maxLength": 0,
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "URL for external supplier part link"
+    },
+    "manufacturer_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/CompanyBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Manufacturer"
+    },
+    "manufacturer_part": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Select manufacturer part"
+    },
+    "manufacturer_part_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/ManufacturerPart"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Manufacturer Part"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Notes"
+    },
+    "on_order": {
+     "anyOf": [
+      {
+       "format": "double",
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pack_quantity": {
+     "description": "Total quantity supplied in a single pack. Leave empty for single items.",
+     "maxLength": 25,
+     "type": "string"
+    },
+    "pack_quantity_native": {
+     "format": "double",
+     "type": "number"
+    },
+    "packaging": {
+     "anyOf": [
+      {
+       "maxLength": 50,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Part packaging"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Parameter"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "part": {
+     "description": "Select part",
+     "title": "Base Part",
+     "type": "integer"
+    },
+    "part_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/PartBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Part"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "pretty_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "price_breaks": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/SupplierPriceBreakBrief"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "primary": {
+     "description": "Is this the primary supplier part for the linked Part?",
+     "type": "boolean"
+    },
+    "supplier": {
+     "type": "integer"
+    },
+    "supplier_detail": {
+     "anyOf": [
+      {
+       "allOf": [
+        {
+         "$ref": "#/$defs/CompanyBrief"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Supplier"
+    },
+    "tags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "SKU",
+    "barcode_hash",
+    "pack_quantity_native",
+    "part",
+    "pk",
+    "supplier"
+   ],
+   "type": "object"
+  },
+  "SupplierPartDuplicateOptions": {
+   "description": "Generic serializer for specifying copy options when duplicating a model instance.\n\nBuilds its fields dynamically at instantiation time so the same class can be\nreused for any model without subclassing.",
+   "properties": {
+    "copy_notes": {
+     "default": true,
+     "description": "Copy notes from the original item",
+     "type": "boolean"
+    },
+    "copy_parameters": {
+     "default": true,
+     "description": "Copy parameters from the original item",
+     "type": "boolean"
+    },
+    "original": {
+     "description": "Select instance to duplicate",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "original"
+   ],
+   "type": "object"
+  },
+  "SupplierPriceBreakBrief": {
+   "description": "Brief serializer for SupplierPriceBreak object.\n\nUsed to provide a list of price breaks against the SupplierPart object.",
+   "properties": {
+    "part": {
+     "type": "integer"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "price": {
+     "anyOf": [
+      {
+       "format": "decimal",
+       "pattern": "^-?\\d{0,13}(?:\\.\\d{0,6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "price_currency": {
+     "description": "Select currency from available options\n\n* `AUD` - AUD - Australian Dollar\n* `CAD` - CAD - Canadian Dollar\n* `CNY` - CNY - Chinese Yuan\n* `EUR` - EUR - Euro\n* `GBP` - GBP - British Pound\n* `JPY` - JPY - Japanese Yen\n* `NZD` - NZD - New Zealand Dollar\n* `USD` - USD - US Dollar\n\nOther valid currencies may be found in the 'CURRENCY_CODES' global setting.",
+     "title": "Currency",
+     "type": "string"
+    },
+    "quantity": {
+     "format": "double",
+     "type": "number"
+    },
+    "supplier": {
+     "type": "integer"
+    },
+    "updated": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Timestamp of last update"
+    }
+   },
+   "required": [
+    "part",
+    "pk",
+    "price",
+    "quantity",
+    "supplier"
+   ],
+   "type": "object"
+  },
+  "TreePath": {
+   "description": "Serializer field for representing a tree path.",
+   "properties": {
+    "icon": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "pk": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "pk"
+   ],
+   "type": "object"
+  },
+  "UniqueEnum": {
+   "description": "* `0` - No uniqueness required\n* `1` - Unique for model type\n* `2` - Globally unique",
+   "enum": [
+    0,
+    1,
+    2
+   ],
+   "type": "integer"
+  },
+  "User": {
+   "description": "Serializer for a User.",
+   "properties": {
+    "email": {
+     "description": "Email address of the user",
+     "oneOf": [
+      {
+       "format": "email",
+       "type": "string"
+      },
+      {
+       "maxLength": 0,
+       "type": "string"
+      }
+     ]
+    },
+    "first_name": {
+     "description": "First name of the user",
+     "type": "string"
+    },
+    "last_name": {
+     "description": "Last name of the user",
+     "type": "string"
+    },
+    "pk": {
+     "title": "ID",
+     "type": "integer"
+    },
+    "username": {
+     "description": "Username",
+     "type": "string"
+    }
+   },
+   "required": [
+    "email",
+    "first_name",
+    "last_name",
+    "pk",
+    "username"
+   ],
+   "type": "object"
+  }
+ }
+}

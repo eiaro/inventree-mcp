@@ -1,0 +1,17 @@
+# Example: Caddy site block for the inventree-mcp HTTP service. See docs/deployment.md.
+# Replace mcp.example.com with the host of INVENTREE_MCP_PUBLIC_URL.
+
+mcp.example.com {
+	# Only the MCP endpoint and its protected-resource metadata. /healthz stays internal:
+	# it serves the container health check and is not published.
+	@mcp path /mcp /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+	handle @mcp {
+		request_body {
+			max_size 256KB
+		}
+		reverse_proxy inventree-mcp:8000
+	}
+	handle {
+		respond 404
+	}
+}

@@ -1,0 +1,16 @@
+# Allowlist build context: only what the Dockerfile copies is sent.
+# Everything else, including credentials, local environments, caches, tests, docs and
+# scripts, is excluded by the first rule.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+src/**/__pycache__
+src/**/*.py[cod]
+# Never include credentials, even if placed under an allowed path by mistake.
+**/.env
+**/.env.*
+**/*.token
+**/secrets

@@ -1,0 +1,123 @@
+# Tests on every push and pull request, plus the trusted development image for main.
+# Release builds are in release.yml; docs/ci.md describes both workflows.
+#
+# GitHub-hosted runners only. The tests run in a digest-pinned uv job container; the image
+# job runs directly on the runner, which provides git, python3 and the Docker CLI.
+# No third-party actions are used: the checkout is plain git with the run's own token.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# Least privilege by default; the image job widens it for package publication only.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: pytest (Linux, Python 3.14)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/astral-sh/uv:0.13.12-python3.14-trixie@sha256:61c1a15d36bec9c753414dd3db6f4953b2ea6cd50d0787d34581840756cb79df
+    steps:
+      # The run's token is passed through the environment (git config variables), never on a
+      # command line, and is not persisted in the checkout.
+      - name: Check out the exact commit
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git remote add origin "$SERVER/$REPO.git"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch -q --no-tags --depth 1 origin "$REF" || true
+          if [ "$(git rev-parse -q --verify FETCH_HEAD || true)" != "$SHA" ]; then
+            git fetch -q --no-tags --depth 1 origin "$SHA"
+          fi
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA"
+      - name: Functional tests
+        env:
+          UV_PYTHON: "3.14"
+          UV_PYTHON_DOWNLOADS: never
+        run: uv run --locked pytest
+
+  # Trusted main-branch commits only. Pull requests and other branches never reach this job,
+  # so untrusted code never receives package write permission.
+  image:
+    name: image (build, verify, publish main)
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: publish-main
+      cancel-in-progress: false
+    env:
+      REGISTRY_HOST: ghcr.io
+      IMAGE: ghcr.io/eiaro/inventree-mcp
+    steps:
+      - name: Check out the exact commit
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$SERVER/$REPO.git"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git fetch -q --no-tags --depth 1 origin "$SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA"
+      - name: Build
+        run: |
+          set -eu
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          sh scripts/ci/build_image.sh "inventree-mcp:ci-${GITHUB_SHA}" "$version"
+      - name: Verify the built image
+        run: python3 scripts/container_smoke.py --image "inventree-mcp:ci-${GITHUB_SHA}" --expect-version "$VERSION" --expect-revision "$GITHUB_SHA"
+      - name: Publish sha-<commit> and main
+        env:
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sh scripts/ci/registry_login.sh
+          commit_ref="${IMAGE}:sha-${GITHUB_SHA}"
+          status=0; sh scripts/ci/image_exists.sh "$commit_ref" || status=$?
+          if [ "$status" -eq 0 ]; then
+            # A commit tag is never overwritten. A re-run of the same commit reuses it after
+            # checking that it was built from this commit.
+            docker pull --quiet "$commit_ref" >/dev/null
+            existing="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$commit_ref")"
+            [ "$existing" = "$GITHUB_SHA" ] || { echo "$commit_ref exists with another revision" >&2; exit 1; }
+            digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$commit_ref" | grep "^${IMAGE}@" | head -n 1 | cut -d@ -f2)"
+            echo "reusing existing $commit_ref"
+          elif [ "$status" -eq 1 ]; then
+            digest="$(sh scripts/ci/push_verified.sh "inventree-mcp:ci-${GITHUB_SHA}" "$commit_ref" "$GITHUB_SHA")"
+          else
+            exit 1
+          fi
+          # `main` is the moving development tag. It never touches `latest`.
+          docker tag "inventree-mcp:ci-${GITHUB_SHA}" "${IMAGE}:main"
+          docker push --quiet "${IMAGE}:main" >/dev/null
+          echo "published ${IMAGE}:sha-${GITHUB_SHA} and ${IMAGE}:main (digest ${digest})"
+      - name: Log out
+        if: always()
+        run: docker logout "$REGISTRY_HOST" >/dev/null 2>&1 || true

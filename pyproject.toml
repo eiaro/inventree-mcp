@@ -1,0 +1,115 @@
+[project]
+name = "inventree-mcp"
+version = "1.0.0"
+description = "Model Context Protocol server for InvenTree inventory discovery and approved writes."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+# Runtime dependencies (ADR-0002, ADR-0003, ADR-0004).
+dependencies = [
+    "mcp>=2.3,<3",
+    "httpx2>=2.16,<3",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.16,<3",
+    # Remote transport. Already locked as dependencies of `mcp`; declared because the
+    # application now imports them directly: JWT validation, the ASGI server and ASGI types.
+    "pyjwt[crypto]>=2.10,<3",
+    "uvicorn>=0.35,<1",
+    "starlette>=0.47,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/eiaro/inventree-mcp"
+Documentation = "https://github.com/eiaro/inventree-mcp/tree/main/docs"
+Issues = "https://github.com/eiaro/inventree-mcp/issues"
+Changelog = "https://github.com/eiaro/inventree-mcp/blob/main/CHANGELOG.md"
+
+[project.scripts]
+inventree-mcp = "inventree_mcp.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "ruff>=0.17,<0.18",
+    "mypy>=2.4,<3",
+    "pip-audit>=2.10,<3",
+    "coverage>=7.17,<8",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.13"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+# .venv-* (for example .venv-py313) is excluded explicitly for copies outside a Git checkout,
+# where .gitignore is not applied.
+extend-exclude = [".venv-*"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "S",        # bandit (security)
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+    "PT",       # pytest style
+    "N",        # naming
+    "ANN",      # annotations
+    "C4",       # comprehensions
+    "DTZ",      # timezone-aware datetimes
+    "SLF",      # private member access: keeps the permit boundary visible
+]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the pytest idiom; it must never be used for runtime enforcement in src/.
+# ANN401: monkeypatch wrappers must accept arbitrary arguments; S105: synthetic sentinel token.
+# SLF001: tests inspect client internals on purpose.
+"tests/**" = ["S101", "ANN401", "S105", "SLF001"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+files = ["src", "tests", "scripts"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.2"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+    "loopback: test may open connections to a local loopback test server (127.0.0.1/::1/localhost only)",
+]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+branch = true
+source = ["inventree_mcp"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

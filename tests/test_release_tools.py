@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "release_tools.py"
 DIGEST = "sha256:" + "ab" * 32
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+#: A SHA-256 repository's commit ID (64 hex characters).
+COMMIT_SHA256 = "0123456789abcdef" * 4
 IMAGE = "registry.example.test/owner/inventree-mcp"
 ENV = {
     "GITHUB_API_URL": "https://api.example.test",
@@ -214,6 +216,11 @@ def test_notes_contain_the_required_facts(rt: ModuleType, tmp_path: Path) -> Non
         ("not an image", DIGEST, COMMIT),
         (IMAGE, "sha256:short", COMMIT),
         (IMAGE, DIGEST, "abc123"),
+        (IMAGE, DIGEST, "0" * 39),
+        (IMAGE, DIGEST, "0" * 41),
+        (IMAGE, DIGEST, "0" * 63),
+        (IMAGE, DIGEST, "0" * 65),
+        (IMAGE, DIGEST, COMMIT.upper()),
     ],
 )
 def test_notes_refuse_malformed_references(
@@ -384,3 +391,14 @@ def test_cli_notes_are_utf8_whatever_the_locale(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stderr
     assert "First ≤ release" in completed.stdout.decode("utf-8")
+
+
+@pytest.mark.parametrize("commit", [COMMIT, COMMIT_SHA256])
+def test_notes_accept_sha1_and_sha256_commit_ids(
+    rt: ModuleType, tmp_path: Path, commit: str
+) -> None:
+    root = project(tmp_path, "0.1.0rc1", CHANGELOG)
+    text = rt.notes(
+        rt.Version.from_tag("v0.1.0-rc.1"), root, image=IMAGE, digest=DIGEST, commit=commit
+    )
+    assert f"**Source commit:** `{commit}`" in text

@@ -237,7 +237,8 @@ def smoke(image: str, *, version: str, revision: str | None) -> dict[str, Any]:
     return summary
 
 
-_SHA: Final = re.compile(r"[0-9a-f]{40}")
+#: A full commit object ID: SHA-1 (40 hex) or SHA-256 (64 hex) repositories.
+_SHA: Final = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -247,7 +248,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--expect-revision")
     args = parser.parse_args(argv)
     if args.expect_revision is not None and _SHA.fullmatch(args.expect_revision) is None:
-        parser.error("--expect-revision must be a full 40-character commit SHA")
+        parser.error("--expect-revision must be a full commit ID (40 or 64 hex characters)")
     summary = smoke(args.image, version=args.expect_version, revision=args.expect_revision)
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0 if summary["passed"] else 1

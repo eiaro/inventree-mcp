@@ -35,10 +35,22 @@ jobs:
         run: |
           set -eu
           git config --global --add safe.directory "$PWD"
-          git init -q .
+          # Initialise with the remote's object format (SHA-1 or SHA-256), which the length of
+          # the run's full commit ID identifies; a mismatch makes every fetch fail.
+          case "$SHA" in
+            *[!0-9a-f]*) echo "unexpected commit ID: not lowercase hex" >&2; exit 1 ;;
+          esac
+          case "${#SHA}" in
+            40) object_format=sha1 ;;
+            64) object_format=sha256 ;;
+            *) echo "unexpected commit ID length: ${#SHA}" >&2; exit 1 ;;
+          esac
+          git init -q --object-format="$object_format" .
           git remote add origin "$SERVER/$REPO.git"
+          # Assigned first, so that a failed encoding stops the step (set -e).
+          credentials="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
-          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0="Authorization: Basic ${credentials}"
           git fetch -q --no-tags --depth 1 origin "$REF" || true
           if [ "$(git rev-parse -q --verify FETCH_HEAD || true)" != "$SHA" ]; then
             git fetch -q --no-tags --depth 1 origin "$SHA"
@@ -77,10 +89,22 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -eu
-          git init -q .
+          # Initialise with the remote's object format (SHA-1 or SHA-256), which the length of
+          # the run's full commit ID identifies; a mismatch makes every fetch fail.
+          case "$SHA" in
+            *[!0-9a-f]*) echo "unexpected commit ID: not lowercase hex" >&2; exit 1 ;;
+          esac
+          case "${#SHA}" in
+            40) object_format=sha1 ;;
+            64) object_format=sha256 ;;
+            *) echo "unexpected commit ID length: ${#SHA}" >&2; exit 1 ;;
+          esac
+          git init -q --object-format="$object_format" .
           git remote add origin "$SERVER/$REPO.git"
+          # Assigned first, so that a failed encoding stops the step (set -e).
+          credentials="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
-          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0="Authorization: Basic ${credentials}"
           git fetch -q --no-tags --depth 1 origin "$SHA"
           git checkout -q --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$SHA"

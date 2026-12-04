@@ -12,7 +12,9 @@ Container Registry (`ghcr.io/eiaro/inventree-mcp`). Releases are described in
 | `image` (main), `release` (tags) | `ubuntu-latest` | the runner itself: git, `python3` and the Docker CLI |
 
 - **No third-party actions.** The checkout is plain git with the run's own token, passed
-  through git configuration environment variables and never persisted. If an action is
+  through git configuration environment variables and never persisted. The local
+  repository is initialised with the remote's object format (SHA-1 or SHA-256, derived from
+  the length of the run's commit ID); any other commit ID stops the job. If an action is
   ever added, pin it to a full commit SHA; Dependabot then proposes updates.
 - **Ephemeral runners.** Each job gets a fresh virtual machine, so no images or credentials
   survive a run. The image jobs log out of the registry when they finish.
@@ -100,7 +102,7 @@ there, as designed. They can run during targeted verification on non-root Linux.
 
 After Python 3.14 pytest, the Docker build and container smoke tests pass:
 
-- **`sha-<40-hex commit>`** is pushed. It is never overwritten: if it already exists, the
+- **`sha-<full commit ID>`** (40 hex characters for SHA-1, 64 for SHA-256 repositories) is pushed. It is never overwritten: if it already exists, the
   job checks that its revision label matches the commit, and reuses it.
 - **`main`** is moved. It is the moving development tag.
 - **`latest` is never touched by `ci.yml`.**

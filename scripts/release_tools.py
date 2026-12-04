@@ -189,7 +189,8 @@ def is_latest(version: Version, tags: Iterable[str]) -> bool:
 
 _IMAGE_REF: Final = re.compile(r"[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+")
 _DIGEST: Final = re.compile(r"sha256:[0-9a-f]{64}")
-_COMMIT: Final = re.compile(r"[0-9a-f]{40}")
+#: A full commit object ID: SHA-1 (40 hex) or SHA-256 (64 hex) repositories.
+_COMMIT: Final = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 def notes(version: Version, root: Path, *, image: str, digest: str, commit: str) -> str:
@@ -198,7 +199,7 @@ def notes(version: Version, root: Path, *, image: str, digest: str, commit: str)
     if _DIGEST.fullmatch(digest) is None:
         raise ReleaseError("digest must be sha256:<64 hex>")
     if _COMMIT.fullmatch(commit) is None:
-        raise ReleaseError("commit must be a full 40-character SHA")
+        raise ReleaseError("commit must be a full commit ID (40 or 64 hex characters)")
     body = changelog_section((root / "CHANGELOG.md").read_text(encoding="utf-8"), version)
     kind = "Pre-release (release candidate)" if version.prerelease else "Regular release"
     return "\n".join(

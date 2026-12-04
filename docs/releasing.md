@@ -51,7 +51,7 @@ job only). No personal access token or repository secret is needed.
 
 | Tag | Moves? | Set by |
 |---|---|---|
-| `sha-<40-hex commit>` | no | `ci.yml`, every verified main commit |
+| `sha-<full commit ID>` | no | `ci.yml`, every verified main commit |
 | `main` | yes | `ci.yml`, the latest verified main commit (development) |
 | `X.Y.Z`, `X.Y.Z-rc.N` | **no** | `release.yml` |
 | `latest` | yes | `release.yml`, **regular releases only**, and only if no higher regular release tag exists |

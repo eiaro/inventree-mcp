@@ -106,6 +106,36 @@ def test_smoke_refuses_a_wrong_image_configuration(change: dict[str, Any], messa
     assert any(message in failure for failure in failures)
 
 
+@pytest.mark.parametrize("revision", ["0" * 40, "0" * 64])
+def test_smoke_accepts_sha1_and_sha256_revisions(revision: str) -> None:
+    smoke = load("container_smoke")
+    config = {
+        **GOOD_CONFIG,
+        "Labels": {**GOOD_CONFIG["Labels"], "org.opencontainers.image.revision": revision},
+    }
+    failures: list[str] = []
+    smoke.check_config(config, version="0.1.0rc1", revision=revision, failures=failures)
+    assert failures == []
+    assert smoke._SHA.fullmatch(revision)
+
+
+@pytest.mark.parametrize("revision", ["", "0" * 39, "0" * 41, "0" * 63, "0" * 65, "A" * 40])
+def test_smoke_refuses_malformed_expected_revisions(revision: str) -> None:
+    smoke = load("container_smoke")
+    with pytest.raises(SystemExit) as caught:
+        smoke.main(
+            [
+                "--image",
+                "inventree-mcp:test",
+                "--expect-version",
+                "1.0.0",
+                "--expect-revision",
+                revision,
+            ]
+        )
+    assert caught.value.code == 2
+
+
 def test_smoke_refuses_label_mismatches() -> None:
     smoke = load("container_smoke")
     failures: list[str] = []

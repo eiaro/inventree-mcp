@@ -16,13 +16,13 @@ classifiers = [
 # Runtime dependencies (ADR-0002, ADR-0003, ADR-0004).
 dependencies = [
     "mcp>=2.3,<3",
-    "httpx2>=2.16,<3",
+    "httpx2>=2.18.1,<3",
     "pydantic>=2.12,<3",
     "pydantic-settings>=2.16,<3",
     # Remote transport. Already locked as dependencies of `mcp`; declared because the
     # application now imports them directly: JWT validation, the ASGI server and ASGI types.
     "pyjwt[crypto]>=2.10,<3",
-    "uvicorn>=0.35,<1",
+    "uvicorn>=0.56.0,<1",
     "starlette>=0.47,<2",
 ]
 
